@@ -1,439 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaxEd Scenario Sandbox</title>
-    <style>
-        :root {
-            --primary: #0f172a;
-            --accent: #0ea5e9;
-            --accent-hover: #0284c7;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --border: #cbd5e1;
-            --text: #334155;
-            --warning: #fef3c7;
-            --warning-text: #92400e;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tax Education Simulator</title>
 
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            background: var(--bg);
-            color: var(--text);
-        }
+<style>
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #F5F7FA;
+}
 
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+header {
+  background: #ffffff;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-        .compliance-tag {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            border-radius: 4px;
-        }
+header h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 600;
+}
 
-        .main-layout { display: flex; flex: 1; overflow: hidden; }
+.status-pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  margin-left: 6px;
+}
 
-        /* --- Left Panel: Scenario Engine --- */
-        .viewer-panel {
-            flex: 1.2;
-            padding: 1.5rem;
-            overflow-y: auto;
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
+.live { background: rgba(16,185,129,0.1); color:#10B981; }
+.tax-year { background: rgba(59,130,246,0.1); color:#3B82F6; }
+.education { background: rgba(245,158,11,0.1); color:#D97706; }
 
-        .dropdown-container select {
-            width: 100%;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            font-size: 1rem;
-            background: white;
-            cursor: pointer;
-        }
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16px;
+  gap: 16px;
+  min-height: 80vh;
+}
 
-        .image-viewer {
-            background: #e2e8f0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            height: 250px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
+.panel {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
 
-        .image-viewer img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            opacity: 0.5; /* Simulated watermark */
-        }
+.viewer {
+  flex: 2;
+  min-width: 300px;
+}
 
-        .image-viewer::after {
-            content: "EDUCATIONAL SAMPLE ONLY";
-            position: absolute;
-            color: rgba(0,0,0,0.3);
-            font-size: 1.5rem;
-            font-weight: bold;
-            transform: rotate(-15deg);
-            pointer-events: none;
-        }
+.assistant {
+  flex: 1;
+  min-width: 300px;
+}
 
-        .theorized-grid {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-        }
+.upload-area {
+  border: 2px dashed #d1d5db;
+  padding: 30px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
 
-        .form-field {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 10px 0;
-            display: flex;
-            justify-content: space-between;
-            cursor: help;
-        }
-        .form-field:hover { background: #f0f9ff; }
-        .field-label { font-size: 0.8rem; font-weight: 600; color: #64748b; }
-        .field-value { font-family: monospace; font-weight: bold; color: var(--accent-hover); }
+.upload-area:hover {
+  background: #f9fafb;
+}
 
-        .scenario-box {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        .scenario-box textarea {
-            width: 100%;
-            height: 80px;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            margin-bottom: 10px;
-            box-sizing: border-box;
-            resize: vertical;
-        }
-        .btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            width: 100%;
-        }
-        .btn:hover { background: var(--accent-hover); }
+textarea {
+  width: 100%;
+  height: 120px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  resize: none;
+}
 
-        /* --- Right Panel: AI & Glossary --- */
-        .assistant-panel {
-            flex: 0.8;
-            background: white;
-            display: flex;
-            flex-direction: column;
-        }
+button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #3B82F6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
 
-        .tabs { display: flex; border-bottom: 1px solid var(--border); }
-        .tab {
-            flex: 1; padding: 12px; text-align: center; cursor: pointer;
-            font-weight: 600; background: #f8fafc; border: none; font-size: 0.85rem;
-        }
-        .tab.active { background: white; color: var(--accent); border-bottom: 2px solid var(--accent); }
+button:hover {
+  background: #2563eb;
+}
 
-        .content-area { flex: 1; padding: 1.5rem; overflow-y: auto; display: none; }
-        .content-area.active { display: block; }
+.glossary, .breakdown {
+  margin-top: 20px;
+}
 
-        .ai-message {
-            background: #f0f9ff; padding: 15px; border-radius: 8px; margin-bottom: 15px;
-            border-left: 4px solid var(--accent); font-size: 0.95rem; line-height: 1.5;
-        }
-        .disclaimer-box {
-            background: var(--warning); border: 1px solid #fcd34d; padding: 10px;
-            border-radius: 6px; font-size: 0.8rem; color: var(--warning-text); margin-bottom: 15px;
-        }
+footer {
+  padding: 12px 20px;
+  font-size: 11px;
+  color: #94A3B8;
+  text-align: center;
+  border-top: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
 
-        .dictionary-item {
-            margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
-        }
-        .dict-term { font-weight: bold; color: var(--primary); display: block; }
-        .dict-def { font-size: 0.9rem; margin-top: 4px; color: #475569; }
-        .dict-tag { font-size: 0.65rem; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; margin-left: 5px;}
-
-    </style>
+@media(max-width: 900px){
+  .main { flex-direction: column; }
+}
+</style>
 </head>
+
 <body>
 
 <header>
-    <div><strong>TaxEd Simulator</strong></div>
-    <div class="compliance-tag">Educational SaaS Only</div>
+  <h1>Tax Education Simulator</h1>
+  <div>
+    <span class="status-pill live">● Live</span>
+    <span class="status-pill tax-year">Tax Year 2023</span>
+    <span class="status-pill education">Educational Use Only</span>
+  </div>
 </header>
 
-<div class="main-layout">
-    <div class="viewer-panel">
-        
-        <div class="dropdown-container">
-            <label style="font-size: 0.85rem; font-weight: bold; color: #64748b;">Select Document Template:</label>
-            <select id="formSelect" onchange="loadForm()">
-                <option value="auto">-- Auto-Detect from Prompt --</option>
-                <optgroup label="Common Individual Forms">
-                    <option value="1040">Form 1040 (U.S. Individual Income Tax Return)</option>
-                    <option value="w2">Form W-2 (Wage and Tax Statement)</option>
-                    <option value="1098">Form 1098 (Mortgage Interest Statement)</option>
-                    <option value="1098t">Form 1098-T (Tuition Statement)</option>
-                </optgroup>
-                <optgroup label="Schedules (Attached to 1040)">
-                    <option value="sch_a">Schedule A (Itemized Deductions)</option>
-                    <option value="sch_c">Schedule C (Profit or Loss From Business)</option>
-                    <option value="sch_d">Schedule D (Capital Gains and Losses)</option>
-                    <option value="sch_e">Schedule E (Supplemental Income and Loss)</option>
-                </optgroup>
-                <optgroup label="Independent & Business Forms">
-                    <option value="1099nec">Form 1099-NEC (Nonemployee Compensation)</option>
-                    <option value="1099misc">Form 1099-MISC (Miscellaneous Information)</option>
-                    <option value="1099k">Form 1099-K (Payment Card and Third Party Network Transactions)</option>
-                    <option value="1120">Form 1120 (U.S. Corporation Income Tax Return)</option>
-                    <option value="1120s">Form 1120-S (S Corporation Return)</option>
-                    <option value="1065">Form 1065 (Partnership Return of Income)</option>
-                </optgroup>
-            </select>
-        </div>
+<div class="main">
 
-        <div class="image-viewer" id="imageViewer">
-            <img id="formImage" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Form_1040%2C_2022.pdf/page1-800px-Form_1040%2C_2022.pdf.jpg" alt="Tax Form Placeholder">
-        </div>
+  <!-- LEFT PANEL -->
+  <div class="panel viewer">
+    <h2>Federal Tax Form Viewer</h2>
 
-        <div class="theorized-grid" id="theorizedGrid">
-            <h3 style="margin-top:0; font-size: 1rem;">Theorized Form Data</h3>
-            <p style="font-size:0.8rem; color:#64748b;">Submit a scenario below to generate theorized field data.</p>
-            <div id="fieldsContainer"></div>
-        </div>
+    <label class="upload-area">
+      Upload Tax Document
+      <input type="file" id="fileUpload" hidden />
+    </label>
 
-        <div class="scenario-box">
-            <label style="font-size: 0.85rem; font-weight: bold;">Additional Context / AI Prompt:</label>
-            <textarea id="scenarioPrompt" placeholder="Describe your situation... e.g., 'I work a W-2 job but also made $5,000 driving for Uber, and I bought a laptop for $1,200 for the gig work.'"></textarea>
-            <button class="btn" onclick="processPrompt()">Generate Theorized Scenario</button>
-        </div>
+    <p id="fileName" style="font-size:13px;color:#6B7280;"></p>
+
+    <div class="breakdown">
+      <h3>Form Breakdown</h3>
+      <p id="formBreakdown">
+        Upload a document to see structured educational insights about the form sections.
+      </p>
     </div>
+  </div>
 
-    <div class="assistant-panel">
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('aiTab')">AI Assistant</button>
-            <button class="tab" onclick="switchTab('breakdownTab')">Form Breakdown</button>
-            <button class="tab" onclick="switchTab('masterDictTab')">Master Glossary</button>
-        </div>
+  <!-- RIGHT PANEL -->
+  <div class="panel assistant">
+    <h2>AI Learning Assistant</h2>
 
-        <div id="aiTab" class="content-area active">
-            <div class="disclaimer-box">
-                <strong>Notice:</strong> Results generated by the AI are theorized insights based on your prompt. They are <strong>NOT</strong> accurate calculations and must not be used for actual filing.
-            </div>
-            <div id="aiChatFeed">
-                <div class="ai-message">Hello. Select a form or describe your tax situation in the prompt box, and I will outline the theoretical educational pathways for you.</div>
-            </div>
-        </div>
+    <textarea id="userQuestion" placeholder="Ask about a tax term, form line, or definition..."></textarea>
+    <button onclick="generateResponse()">Ask Assistant</button>
 
-        <div id="breakdownTab" class="content-area">
-            <h3 id="breakdownTitle">Select a form</h3>
-            <div id="breakdownList"></div>
-        </div>
+    <div id="assistantResponse" style="margin-top:15px; font-size:14px;"></div>
 
-        <div id="masterDictTab" class="content-area">
-            <h3>Master Terminology Dictionary</h3>
-            <input type="text" id="dictSearch" placeholder="Search terms..." style="width:100%; padding:8px; margin-bottom:15px; border:1px solid #ccc; border-radius:4px;" onkeyup="filterDict()">
-            <div id="dictList"></div>
-        </div>
+    <div class="glossary">
+      <h3>Master Glossary</h3>
+      <ul style="padding-left:16px;">
+        <li><strong>AGI:</strong> Adjusted Gross Income</li>
+        <li><strong>Deduction:</strong> Reduces taxable income</li>
+        <li><strong>Credit:</strong> Directly reduces tax owed</li>
+        <li><strong>Withholding:</strong> Tax paid throughout the year</li>
+      </ul>
     </div>
+  </div>
+
 </div>
 
+<footer>
+  For educational purposes only. Not financial, tax, or legal advice. Always consult a qualified professional.
+</footer>
+
 <script>
-    // --- DATABASE MOCKS ---
-    
-    // 1. Form Definitions & Keywords for Auto-Routing
-    const formDatabase = {
-        "1040": { title: "Form 1040", keywords: ["standard", "single", "married", "dependents", "main form"], fields: [{id: "1040_1", label: "Line 1: Total Wages", default: "$0.00"}, {id: "1040_15", label: "Line 15: Taxable Income", default: "$0.00"}] },
-        "w2": { title: "Form W-2", keywords: ["job", "employer", "salary", "wages", "paycheck"], fields: [{id: "w2_1", label: "Box 1: Wages, tips", default: "$0.00"}, {id: "w2_2", label: "Box 2: Fed tax withheld", default: "$0.00"}] },
-        "1099nec": { title: "Form 1099-NEC", keywords: ["freelance", "contractor", "gig", "uber", "fiverr", "1099"], fields: [{id: "nec_1", label: "Box 1: Nonemployee Comp", default: "$0.00"}] },
-        "sch_c": { title: "Schedule C", keywords: ["business", "expenses", "laptop", "supplies", "self-employed"], fields: [{id: "schc_1", label: "Gross Receipts", default: "$0.00"}, {id: "schc_2", label: "Total Expenses", default: "$0.00"}] }
-        // Note: For brevity in prototype, remaining forms are handled via fallback logic
-    };
+const fileInput = document.getElementById("fileUpload");
+const fileNameDisplay = document.getElementById("fileName");
 
-    // 2. Master Glossary (Tax, Legal, Business)
-    const masterGlossary = [
-        { term: "Adjusted Gross Income (AGI)", tag: "Tax", def: "Total gross income minus specific deductions. It's the starting point for calculating your tax bill." },
-        { term: "Amortization", tag: "Business", def: "The process of spreading out a loan into a series of fixed payments, or spreading out the cost of an intangible asset over its useful life." },
-        { term: "Capital Gain", tag: "Tax", def: "The increase in value of a capital asset (like stock or real estate) when it is sold." },
-        { term: "Depreciation", tag: "Business", def: "An accounting method of allocating the cost of a tangible asset over its useful life." },
-        { term: "Fiduciary", tag: "Legal", def: "A person or organization that acts on behalf of another person or persons, putting their clients' interest ahead of their own, with a duty to preserve good faith and trust." },
-        { term: "Limited Liability Company (LLC)", tag: "Legal/Business", def: "A corporate structure that protects its owners from personal responsibility for its debts or liabilities." },
-        { term: "Nexus", tag: "Tax/Legal", def: "A connection or presence in a state that is substantial enough to trigger the state's taxing authority (e.g., having a physical office or reaching a sales threshold)." },
-        { term: "Standard Deduction", tag: "Tax", def: "A specific dollar amount that reduces the amount of income on which you're taxed, offered as an alternative to itemizing deductions." }
-    ];
+fileInput.addEventListener("change", function() {
+  if (this.files.length > 0) {
+    fileNameDisplay.textContent = "Uploaded: " + this.files[0].name;
+    document.getElementById("formBreakdown").textContent =
+      "This document appears to be a federal tax form. Review income sections, deductions, and credits carefully. Use the assistant panel to explore definitions and explanations.";
+  }
+});
 
-    // --- LOGIC ---
+function generateResponse() {
+  const question = document.getElementById("userQuestion").value;
+  const responseArea = document.getElementById("assistantResponse");
 
-    // Load Master Glossary on Boot
-    function loadMasterDict() {
-        const list = document.getElementById('dictList');
-        list.innerHTML = masterGlossary.map(item => `
-            <div class="dictionary-item">
-                <span class="dict-term">${item.term} <span class="dict-tag">${item.tag}</span></span>
-                <div class="dict-def">${item.def}</div>
-            </div>
-        `).join('');
-    }
+  if (!question.trim()) {
+    responseArea.innerHTML = "<em>Please enter a question.</em>";
+    return;
+  }
 
-    // Filter Dictionary
-    function filterDict() {
-        const query = document.getElementById('dictSearch').value.toLowerCase();
-        const items = document.querySelectorAll('.dictionary-item');
-        items.forEach(item => {
-            const text = item.innerText.toLowerCase();
-            item.style.display = text.includes(query) ? 'block' : 'none';
-        });
-    }
-
-    // Tab Switching logic
-    function switchTab(tabId) {
-        document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
-        
-        document.getElementById(tabId).classList.add('active');
-        event.currentTarget.classList.add('active');
-    }
-
-    // Load selected form fields (or fallback)
-    function loadForm() {
-        const select = document.getElementById('formSelect');
-        const val = select.value;
-        const container = document.getElementById('fieldsContainer');
-        const bkdnList = document.getElementById('breakdownList');
-        
-        if (val === 'auto') {
-            container.innerHTML = "<p style='color:#64748b;'>Select a form or enter a prompt to auto-detect.</p>";
-            document.getElementById('breakdownTitle').innerText = "Awaiting Form Selection";
-            bkdnList.innerHTML = "";
-            return;
-        }
-
-        const titleText = select.options[select.selectedIndex].text;
-        const formData = formDatabase[val];
-
-        document.getElementById('breakdownTitle').innerText = titleText + " Breakdown";
-
-        // Simulated Image Update (Just changes opacity to simulate a refresh for the prototype)
-        const img = document.getElementById('formImage');
-        img.style.opacity = '0.1';
-        setTimeout(() => img.style.opacity = '0.5', 300);
-
-        if (formData) {
-            container.innerHTML = formData.fields.map(f => `
-                <div class="form-field" onclick="explainField('${f.label}')">
-                    <span class="field-label">${f.label}</span>
-                    <span class="field-value">${f.default}</span>
-                </div>
-            `).join('');
-
-            bkdnList.innerHTML = formData.fields.map(f => `
-                <div style="margin-bottom: 1rem;"><strong>${f.label}</strong><br><span style="font-size:0.9rem; color:#475569;">Explanation of this field based on IRS instructions...</span></div>
-            `).join('');
-        } else {
-            // Fallback for forms not fully mocked in the database object
-            container.innerHTML = `<p>Simulated fields for ${titleText} loaded.</p>`;
-            bkdnList.innerHTML = `<p>Breakdown unavailable in prototype for ${titleText}.</p>`;
-        }
-    }
-
-    // Process the Prompt (Auto-Route and Generate Theorized Data)
-    function processPrompt() {
-        const prompt = document.getElementById('scenarioPrompt').value.toLowerCase();
-        const select = document.getElementById('formSelect');
-        const aiFeed = document.getElementById('aiChatFeed');
-
-        if (!prompt) return;
-
-        let selectedForm = select.value;
-
-        // Auto-Detect Logic if set to 'auto'
-        if (selectedForm === 'auto') {
-            for (const [key, data] of Object.entries(formDatabase)) {
-                if (data.keywords.some(kw => prompt.includes(kw))) {
-                    selectedForm = key;
-                    select.value = key;
-                    loadForm();
-                    break;
-                }
-            }
-            // Fallback if no match
-            if (selectedForm === 'auto') {
-                selectedForm = '1040';
-                select.value = '1040';
-                loadForm();
-            }
-        }
-
-        switchTab('aiTab');
-
-        // Simulate AI "Theorizing" Data
-        let aiInsight = `Based on your prompt, I have selected <strong>${select.options[select.selectedIndex].text}</strong> as the most relevant educational starting point.<br><br>`;
-        
-        if (prompt.includes("freelance") || prompt.includes("uber") || prompt.includes("contractor")) {
-             aiInsight += `You mentioned independent work. In theory, this income is often reported on a <strong>1099-NEC</strong>, and related expenses (like the laptop you mentioned) are calculated on a <strong>Schedule C</strong> to find your net profit.<br><br>`;
-             
-             // Injecting theorized data into the DOM if Schedule C or 1099 is active
-             if(selectedForm === 'sch_c' || selectedForm === '1099nec') {
-                 const container = document.getElementById('fieldsContainer');
-                 container.innerHTML = `
-                    <div class="form-field"><span class="field-label">Theorized Gross Income</span><span class="field-value">$5,000.00</span></div>
-                    <div class="form-field"><span class="field-label">Theorized Expenses (Laptop, etc.)</span><span class="field-value">$1,200.00</span></div>
-                    <div class="form-field" style="background:#fef3c7;"><span class="field-label">Theorized Net Profit</span><span class="field-value">$3,800.00</span></div>
-                 `;
-             }
-        } else {
-             aiInsight += `I have mapped the general concepts from your prompt to the theorized fields on the left. You can click on those fields to learn what they mean.`;
-        }
-
-        aiInsight += `<br><br><em>Remember: These are educational estimations, not tax advice.</em>`;
-
-        aiFeed.innerHTML = `
-            <div class="ai-message" style="background: white; border-left: 4px solid #94a3b8;">
-                <strong>Your Prompt:</strong> "${document.getElementById('scenarioPrompt').value}"
-            </div>
-            <div class="ai-message">${aiInsight}</div>
-        `;
-    }
-
-    // Click on a theorized field to get explanation
-    function explainField(label) {
-        switchTab('aiTab');
-        const aiFeed = document.getElementById('aiChatFeed');
-        aiFeed.innerHTML = `
-            <div class="ai-message">
-                <strong>You clicked: ${label}</strong><br><br>
-                Under normal tax principles, this section requires documentation to support the theorized amount shown. Refer to the Master Glossary for definitions of terms used in this section.
-            </div>
-        ` + aiFeed.innerHTML;
-    }
-
-    // Initialize
-    loadMasterDict();
-
+  responseArea.innerHTML = `
+    <strong>Educational Insight:</strong><br><br>
+    Your question relates to: "<em>${question}</em>".<br><br>
+    This assistant provides learning-based explanations only and does not offer tax advice.
+    Review IRS official documentation for authoritative guidance.
+  `;
+}
 </script>
 
 </body>
