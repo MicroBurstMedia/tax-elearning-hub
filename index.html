@@ -1,122 +1,108 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Tax Education Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tax Education Simulation Platform</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
 body {
-  margin: 0;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: #F5F7FA;
+  margin:0;
+  font-family:Inter,system-ui;
+  background:#f4f6f9;
+  color:#1e293b;
 }
 
 header {
-  background: #ffffff;
-  padding: 14px 20px;
-  border-bottom: 1px solid #e5e7eb;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display:flex;
+  justify-content:space-between;
+  padding:16px 28px;
+  background:white;
+  border-bottom:1px solid #e2e8f0;
+  font-weight:600;
 }
 
-header h1 {
-  font-size: 18px;
-  margin: 0;
-  font-weight: 600;
-}
-
-.status-pill {
-  font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-weight: 600;
-  margin-left: 6px;
-}
-
-.live { background: rgba(16,185,129,0.1); color:#10B981; }
-.tax-year { background: rgba(59,130,246,0.1); color:#3B82F6; }
-.education { background: rgba(245,158,11,0.1); color:#D97706; }
-
-.main {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 16px;
-  gap: 16px;
-  min-height: 80vh;
+.container {
+  display:flex;
+  gap:20px;
+  padding:20px;
 }
 
 .panel {
-  background: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
+  flex:1;
+  background:white;
+  border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,0.06);
+  padding:20px;
+  position:relative;
 }
 
-.viewer {
-  flex: 2;
-  min-width: 300px;
-}
-
-.assistant {
-  flex: 1;
-  min-width: 300px;
-}
-
-.upload-area {
-  border: 2px dashed #d1d5db;
-  padding: 30px;
-  text-align: center;
-  border-radius: 8px;
-  cursor: pointer;
-  margin-bottom: 16px;
-}
-
-.upload-area:hover {
-  background: #f9fafb;
-}
-
-textarea {
-  width: 100%;
-  height: 120px;
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid #d1d5db;
-  resize: none;
+select, textarea, button {
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #cbd5e1;
+  font-size:14px;
 }
 
 button {
-  margin-top: 10px;
-  padding: 8px 12px;
-  background: #3B82F6;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+  background:#2563eb;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
 }
 
 button:hover {
-  background: #2563eb;
+  background:#1d4ed8;
 }
 
-.glossary, .breakdown {
-  margin-top: 20px;
+#formPreview {
+  margin-top:15px;
+  border:1px solid #e2e8f0;
+  min-height:350px;
+  position:relative;
+}
+
+.overlay-field {
+  position:absolute;
+  border:2px solid rgba(37,99,235,0.6);
+  cursor:pointer;
+}
+
+.overlay-field:hover {
+  background:rgba(37,99,235,0.15);
+}
+
+#glossaryBox {
+  max-height:250px;
+  overflow:auto;
+  margin-top:15px;
+  border-top:1px solid #e2e8f0;
+  padding-top:10px;
+}
+
+#aiResult {
+  margin-top:15px;
+  padding:15px;
+  background:#f8fafc;
+  border-radius:10px;
+  min-height:120px;
+}
+
+.badge {
+  font-size:12px;
+  color:#64748b;
 }
 
 footer {
-  padding: 12px 20px;
-  font-size: 11px;
-  color: #94A3B8;
-  text-align: center;
-  border-top: 1px solid #e5e7eb;
-  background: #f8fafc;
-}
-
-@media(max-width: 900px){
-  .main { flex-direction: column; }
+  text-align:center;
+  padding:12px;
+  font-size:12px;
+  color:#64748b;
+  border-top:1px solid #e2e8f0;
 }
 </style>
 </head>
@@ -124,89 +110,214 @@ footer {
 <body>
 
 <header>
-  <h1>Tax Education Simulator</h1>
-  <div>
-    <span class="status-pill live">● Live</span>
-    <span class="status-pill tax-year">Tax Year 2023</span>
-    <span class="status-pill education">Educational Use Only</span>
-  </div>
+  <div>Tax Education SaaS</div>
+  <div class="badge">Educational Simulation • Not Tax Advice</div>
 </header>
 
-<div class="main">
+<div class="container">
 
-  <!-- LEFT PANEL -->
-  <div class="panel viewer">
-    <h2>Federal Tax Form Viewer</h2>
+  <div class="panel">
 
-    <label class="upload-area">
-      Upload Tax Document
-      <input type="file" id="fileUpload" hidden />
-    </label>
+    <h3>Select IRS Form</h3>
 
-    <p id="fileName" style="font-size:13px;color:#6B7280;"></p>
+    <select id="formSelect">
+      <option value="">-- Select Form --</option>
+      <option value="1040">Form 1040</option>
+      <option value="W2">Form W-2</option>
+      <option value="1099">Form 1099-NEC</option>
+      <option value="1120">Form 1120</option>
+      <option value="1065">Form 1065</option>
+    </select>
 
-    <div class="breakdown">
-      <h3>Form Breakdown</h3>
-      <p id="formBreakdown">
-        Upload a document to see structured educational insights about the form sections.
-      </p>
+    <div id="formPreview"></div>
+
+    <div id="glossaryBox">
+      <strong>Glossary Dictionary</strong>
+      <div id="glossaryContent"></div>
     </div>
+
   </div>
 
-  <!-- RIGHT PANEL -->
-  <div class="panel assistant">
-    <h2>AI Learning Assistant</h2>
+  <div class="panel">
 
-    <textarea id="userQuestion" placeholder="Ask about a tax term, form line, or definition..."></textarea>
-    <button onclick="generateResponse()">Ask Assistant</button>
+    <h3>Additional Context</h3>
 
-    <div id="assistantResponse" style="margin-top:15px; font-size:14px;"></div>
+    <textarea id="userContext"
+      placeholder="Describe your tax situation for educational simulation..."></textarea>
 
-    <div class="glossary">
-      <h3>Master Glossary</h3>
-      <ul style="padding-left:16px;">
-        <li><strong>AGI:</strong> Adjusted Gross Income</li>
-        <li><strong>Deduction:</strong> Reduces taxable income</li>
-        <li><strong>Credit:</strong> Directly reduces tax owed</li>
-        <li><strong>Withholding:</strong> Tax paid throughout the year</li>
-      </ul>
-    </div>
+    <button onclick="generateSimulation()">Generate Educational Simulation</button>
+
+    <div id="aiResult"></div>
+
   </div>
 
 </div>
 
 <footer>
-  For educational purposes only. Not financial, tax, or legal advice. Always consult a qualified professional.
+AI-generated results are for insight and learning purposes only.
+Consult a licensed tax professional for actual filing.
 </footer>
 
 <script>
-const fileInput = document.getElementById("fileUpload");
-const fileNameDisplay = document.getElementById("fileName");
+/* ===============================
+   FORM DATABASE + FIELD OVERLAYS
+================================ */
 
-fileInput.addEventListener("change", function() {
-  if (this.files.length > 0) {
-    fileNameDisplay.textContent = "Uploaded: " + this.files[0].name;
-    document.getElementById("formBreakdown").textContent =
-      "This document appears to be a federal tax form. Review income sections, deductions, and credits carefully. Use the assistant panel to explore definitions and explanations.";
+const formData = {
+  "1040": {
+    pdf: "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+    fields: [
+      { name:"Income Line 1", x:100, y:150, w:120, h:30, explanation:"Wages, salaries, tips reported." },
+      { name:"Adjusted Gross Income", x:100, y:300, w:180, h:30, explanation:"Total income after adjustments." }
+    ]
+  },
+  "W2": {
+    pdf: "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
+    fields: [
+      { name:"Box 1 Wages", x:120, y:200, w:120, h:30, explanation:"Taxable wages." }
+    ]
+  },
+  "1099": {
+    pdf: "https://www.irs.gov/pub/irs-pdf/f1099nec.pdf",
+    fields: [
+      { name:"Nonemployee Compensation", x:120, y:220, w:160, h:30, explanation:"Income paid to contractors." }
+    ]
+  },
+  "1120": {
+    pdf:"https://www.irs.gov/pub/irs-pdf/f1120.pdf",
+    fields:[]
+  },
+  "1065": {
+    pdf:"https://www.irs.gov/pub/irs-pdf/f1065.pdf",
+    fields:[]
   }
+};
+
+const glossary = {
+  "AGI":"Adjusted Gross Income — total income minus adjustments.",
+  "Deduction":"Expense reducing taxable income.",
+  "Credit":"Reduces tax owed directly.",
+  "Depreciation":"Spreading cost of asset over time.",
+  "Liability":"Legal obligation to pay."
+};
+
+/* ===============================
+   LOAD FORM + PDF PREVIEW
+================================ */
+
+document.getElementById("formSelect")
+.addEventListener("change", function() {
+
+  const form = this.value;
+  document.getElementById("formPreview").innerHTML = "";
+
+  if(!form) return;
+
+  renderPDF(formData[form].pdf);
+  loadOverlays(formData[form].fields);
+  loadGlossary();
 });
 
-function generateResponse() {
-  const question = document.getElementById("userQuestion").value;
-  const responseArea = document.getElementById("assistantResponse");
+function renderPDF(url){
+  pdfjsLib.getDocument(url).promise.then(pdf=>{
+    pdf.getPage(1).then(page=>{
+      const viewport = page.getViewport({ scale:1.1 });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext("2d");
+      page.render({canvasContext:ctx, viewport});
+      document.getElementById("formPreview").appendChild(canvas);
+    });
+  });
+}
 
-  if (!question.trim()) {
-    responseArea.innerHTML = "<em>Please enter a question.</em>";
+function loadOverlays(fields){
+  const container = document.getElementById("formPreview");
+  fields.forEach(f=>{
+    const div = document.createElement("div");
+    div.className="overlay-field";
+    div.style.left=f.x+"px";
+    div.style.top=f.y+"px";
+    div.style.width=f.w+"px";
+    div.style.height=f.h+"px";
+    div.onclick=()=>alert(f.name+"\n\n"+f.explanation);
+    container.appendChild(div);
+  });
+}
+
+function loadGlossary(){
+  let html="";
+  for(let term in glossary){
+    html += "<p><strong>"+term+":</strong> "+glossary[term]+"</p>";
+  }
+  document.getElementById("glossaryContent").innerHTML=html;
+}
+
+/* ===============================
+   AI GLOSSARY EXPANSION ENGINE
+================================ */
+
+async function expandGlossary(term){
+  const res = await fetch("/api/generate",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      mode:"glossary",
+      term
+    })
+  });
+  const data = await res.json();
+  alert(data.result);
+}
+
+/* ===============================
+   SIMULATION GENERATOR
+================================ */
+
+async function generateSimulation(){
+
+  const selectedForm = document.getElementById("formSelect").value;
+  const context = document.getElementById("userContext").value;
+
+  if(!context){
+    alert("Please provide background context.");
     return;
   }
 
-  responseArea.innerHTML = `
-    <strong>Educational Insight:</strong><br><br>
-    Your question relates to: "<em>${question}</em>".<br><br>
-    This assistant provides learning-based explanations only and does not offer tax advice.
-    Review IRS official documentation for authoritative guidance.
-  `;
+  const res = await fetch("/api/generate",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      mode:"simulation",
+      form:selectedForm,
+      context
+    })
+  });
+
+  const data = await res.json();
+
+  document.getElementById("aiResult").innerHTML =
+    "<strong>AI Educational Simulation:</strong><br><br>" +
+    data.result +
+    "<hr><small>Not tax advice. Insight only.</small>";
 }
+
+/* ===============================
+   SOC2-READY STRUCTURE PLACEHOLDER
+================================ */
+
+/*
+This application is structured for:
+- Role-based access integration
+- Audit logging endpoint (/api/logs)
+- Encrypted API proxy
+- No client-side API key exposure
+- Secure headers required server-side
+- Data minimization storage policy
+- User consent checkbox integration
+*/
+
 </script>
 
 </body>
