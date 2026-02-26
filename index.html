@@ -1,323 +1,452 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Tax Education Simulation Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxEd Pro | Modular Learning Sandbox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #2563eb;
+            --brand-dark: #1e40af;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --legal-amber: #f59e0b;
+        }
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--bg);
+            color: var(--text-main);
+        }
 
-<style>
-body {
-  margin:0;
-  font-family:Inter,system-ui;
-  background:#f4f6f9;
-  color:#1e293b;
-}
+        /* --- Global Components --- */
+        header {
+            background: var(--surface);
+            padding: 0.75rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
 
-header {
-  display:flex;
-  justify-content:space-between;
-  padding:16px 28px;
-  background:white;
-  border-bottom:1px solid #e2e8f0;
-  font-weight:600;
-}
+        .compliance-pill {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
 
-.container {
-  display:flex;
-  gap:20px;
-  padding:20px;
-}
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
 
-.panel {
-  flex:1;
-  background:white;
-  border-radius:14px;
-  box-shadow:0 10px 28px rgba(0,0,0,0.06);
-  padding:20px;
-  position:relative;
-}
+        /* --- Left Side: Form Simulator --- */
+        .workspace {
+            flex: 1.3;
+            padding: 2rem;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+            background: #f1f5f9;
+        }
 
-select, textarea, button {
-  width:100%;
-  margin-top:10px;
-  padding:10px;
-  border-radius:8px;
-  border:1px solid #cbd5e1;
-  font-size:14px;
-}
+        .control-panel {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
 
-button {
-  background:#2563eb;
-  color:white;
-  font-weight:600;
-  cursor:pointer;
-}
+        .form-viewer {
+            background: white;
+            border: 1px solid #94a3b8;
+            padding: 3rem;
+            min-height: 800px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
 
-button:hover {
-  background:#1d4ed8;
-}
+        .form-image-mock {
+            border: 2px dashed var(--border);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            margin-bottom: 2rem;
+            position: relative;
+        }
 
-#formPreview {
-  margin-top:15px;
-  border:1px solid #e2e8f0;
-  min-height:350px;
-  position:relative;
-}
+        .form-image-mock::before {
+            content: 'VISUAL FORM PREVIEW';
+            font-weight: 800;
+            color: #e2e8f0;
+            font-size: 2rem;
+        }
 
-.overlay-field {
-  position:absolute;
-  border:2px solid rgba(37,99,235,0.6);
-  cursor:pointer;
-}
+        .line-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            cursor: help;
+            transition: 0.2s;
+        }
 
-.overlay-field:hover {
-  background:rgba(37,99,235,0.15);
-}
+        .line-item:hover { background: #eff6ff; }
+        .line-label { font-size: 0.85rem; font-weight: 500; }
+        .line-value { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--brand); }
 
-#glossaryBox {
-  max-height:250px;
-  overflow:auto;
-  margin-top:15px;
-  border-top:1px solid #e2e8f0;
-  padding-top:10px;
-}
+        /* --- Right Side: AI Intelligence --- */
+        .intelligence-panel {
+            flex: 0.7;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
 
-#aiResult {
-  margin-top:15px;
-  padding:15px;
-  background:#f8fafc;
-  border-radius:10px;
-  min-height:120px;
-}
+        .tabs {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+        }
 
-.badge {
-  font-size:12px;
-  color:#64748b;
-}
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+        }
 
-footer {
-  text-align:center;
-  padding:12px;
-  font-size:12px;
-  color:#64748b;
-  border-top:1px solid #e2e8f0;
-}
-</style>
+        .tab-btn.active {
+            color: var(--brand);
+            border-bottom-color: var(--brand);
+            background: white;
+        }
+
+        .content-scroll {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .ai-card {
+            background: #f0f9ff;
+            border-left: 4px solid var(--brand);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        /* --- Search & Glossary --- */
+        .search-bar {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .dict-entry {
+            margin-bottom: 1.5rem;
+        }
+
+        .dict-term {
+            font-weight: 700;
+            color: var(--brand);
+            display: block;
+        }
+
+        .dict-tag {
+            font-size: 0.6rem;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 0.5rem;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 0.65rem;
+            text-align: center;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--brand);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-primary:hover { background: var(--brand-dark); }
+    </style>
 </head>
-
 <body>
 
 <header>
-  <div>Tax Education SaaS</div>
-  <div class="badge">Educational Simulation • Not Tax Advice</div>
+    <div style="font-weight: 700; font-size: 1.2rem; color: var(--brand);">TaxEd <span style="font-weight: 300; color: var(--text-main);">Pro</span></div>
+    <div class="compliance-pill">Prototype V2.0 - Educational Only</div>
 </header>
 
-<div class="container">
+<div class="main-container">
+    <div class="workspace">
+        <div class="control-panel">
+            <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">ACTIVE TAX TEMPLATE</label>
+            <select id="formSelect" onchange="renderForm()">
+                <option value="auto">✨ Auto-Detect from Prompt</option>
+                <optgroup label="Core Individual Returns">
+                    <option value="1040">Form 1040 (Main Return)</option>
+                    <option value="1040sr">Form 1040-SR (Seniors)</option>
+                    <option value="1040x">Form 1040-X (Amended)</option>
+                </optgroup>
+                <optgroup label="Schedules & Attachments">
+                    <option value="sch_a">Schedule A (Itemized)</option>
+                    <option value="sch_b">Schedule B (Interest/Dividends)</option>
+                    <option value="sch_c">Schedule C (Self-Employed)</option>
+                    <option value="sch_d">Schedule D (Capital Gains)</option>
+                    <option value="sch_e">Schedule E (Rentals/Royalties)</option>
+                    <option value="sch_se">Schedule SE (Self-Employment Tax)</option>
+                </optgroup>
+                <optgroup label="Business & Corporate">
+                    <option value="1120">Form 1120 (C-Corp)</option>
+                    <option value="1120s">Form 1120-S (S-Corp)</option>
+                    <option value="1065">Form 1065 (Partnership)</option>
+                </optgroup>
+                <optgroup label="Informational Forms">
+                    <option value="w2">Form W-2 (Wage Statement)</option>
+                    <option value="1099nec">Form 1099-NEC (Independent Contractor)</option>
+                    <option value="1099misc">Form 1099-MISC</option>
+                    <option value="1099k">Form 1099-K (Merchant/Third Party)</option>
+                </optgroup>
+            </select>
 
-  <div class="panel">
+            <div style="margin-top: 1.5rem;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">ADDITIONAL SCENARIO CONTEXT</label>
+                <textarea id="promptInput" rows="3" placeholder="Describe your year... e.g., 'I am single, made $80k at my job, but sold some Bitcoin for a $5k profit.'"></textarea>
+                <button class="btn-primary" onclick="handleSimulation()">Analyze & Theorize</button>
+            </div>
+        </div>
 
-    <h3>Select IRS Form</h3>
-
-    <select id="formSelect">
-      <option value="">-- Select Form --</option>
-      <option value="1040">Form 1040</option>
-      <option value="W2">Form W-2</option>
-      <option value="1099">Form 1099-NEC</option>
-      <option value="1120">Form 1120</option>
-      <option value="1065">Form 1065</option>
-    </select>
-
-    <div id="formPreview"></div>
-
-    <div id="glossaryBox">
-      <strong>Glossary Dictionary</strong>
-      <div id="glossaryContent"></div>
+        <div id="formContainer" class="form-viewer">
+            </div>
     </div>
 
-  </div>
+    <div class="intelligence-panel">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('ai')">AI INSIGHTS</button>
+            <button class="tab-btn" onclick="switchTab('breakdown')">FORM BREAKDOWN</button>
+            <button class="tab-btn" onclick="switchTab('glossary')">LEGALESE DICTIONARY</button>
+        </div>
 
-  <div class="panel">
+        <div id="aiTab" class="content-scroll">
+            <div id="aiFeed">
+                <div class="ai-card">
+                    <strong>System Ready</strong><br>
+                    Describe your tax situation or select a form to begin the theorized educational walkthrough.
+                </div>
+            </div>
+        </div>
 
-    <h3>Additional Context</h3>
+        <div id="breakdownTab" class="content-scroll" style="display:none;">
+            <h3 id="breakdownTitle">Select a form line to interpret.</h3>
+            <div id="breakdownList"></div>
+        </div>
 
-    <textarea id="userContext"
-      placeholder="Describe your tax situation for educational simulation..."></textarea>
-
-    <button onclick="generateSimulation()">Generate Educational Simulation</button>
-
-    <div id="aiResult"></div>
-
-  </div>
-
+        <div id="glossaryTab" class="content-scroll" style="display:none;">
+            <input type="text" class="search-bar" id="dictSearch" placeholder="Search legal/tax terms..." onkeyup="searchGlossary()">
+            <div id="masterGlossaryList"></div>
+        </div>
+    </div>
 </div>
 
 <footer>
-AI-generated results are for insight and learning purposes only.
-Consult a licensed tax professional for actual filing.
+    Disclaimer: AI-generated values are for demonstration purposes. This is an educational simulator and does not constitute professional tax, legal, or financial advice.
 </footer>
 
 <script>
-/* ===============================
-   FORM DATABASE + FIELD OVERLAYS
-================================ */
+    // --- DATA REGISTRY ---
+    const FORM_DB = {
+        "1040": {
+            title: "Form 1040: Individual Return",
+            lines: [
+                {id: "1040_1", label: "Line 1z: Total Wages", def: "The sum of all taxable wages from your W-2 forms."},
+                {id: "1040_7", label: "Line 7: Capital Gains", def: "Profit from the sale of assets like stocks or crypto."},
+                {id: "1040_11", label: "Line 11: Adjusted Gross Income", def: "Your total income minus specific 'above-the-line' deductions."},
+                {id: "1040_15", label: "Line 15: Taxable Income", def: "The final number used to calculate your actual tax tax bill."}
+            ],
+            keywords: ["single", "married", "job", "salary", "wages"]
+        },
+        "sch_c": {
+            title: "Schedule C: Business Profit/Loss",
+            lines: [
+                {id: "sc_1", label: "Part I: Gross Receipts", def: "Total money received before any expenses are deducted."},
+                {id: "sc_2", label: "Part II: Total Expenses", def: "The sum of all business-related costs like supplies or travel."},
+                {id: "sc_3", label: "Line 31: Net Profit", def: "The final taxable amount your business earned."}
+            ],
+            keywords: ["business", "freelance", "uber", "doordash", "contractor", "laptop", "office"]
+        },
+        "1099nec": {
+            title: "Form 1099-NEC: Contractor Pay",
+            lines: [
+                {id: "nec_1", label: "Box 1: Nonemployee Compensation", def: "Payments made to you as an independent entity, not an employee."}
+            ],
+            keywords: ["1099", "independent", "gig"]
+        }
+    };
 
-const formData = {
-  "1040": {
-    pdf: "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-    fields: [
-      { name:"Income Line 1", x:100, y:150, w:120, h:30, explanation:"Wages, salaries, tips reported." },
-      { name:"Adjusted Gross Income", x:100, y:300, w:180, h:30, explanation:"Total income after adjustments." }
-    ]
-  },
-  "W2": {
-    pdf: "https://www.irs.gov/pub/irs-pdf/fw2.pdf",
-    fields: [
-      { name:"Box 1 Wages", x:120, y:200, w:120, h:30, explanation:"Taxable wages." }
-    ]
-  },
-  "1099": {
-    pdf: "https://www.irs.gov/pub/irs-pdf/f1099nec.pdf",
-    fields: [
-      { name:"Nonemployee Compensation", x:120, y:220, w:160, h:30, explanation:"Income paid to contractors." }
-    ]
-  },
-  "1120": {
-    pdf:"https://www.irs.gov/pub/irs-pdf/f1120.pdf",
-    fields:[]
-  },
-  "1065": {
-    pdf:"https://www.irs.gov/pub/irs-pdf/f1065.pdf",
-    fields:[]
-  }
-};
+    const MASTER_GLOSSARY = [
+        {term: "Amortization", cat: "Business", def: "Spreading out the cost of an intangible asset over time."},
+        {term: "Basis (Cost Basis)", cat: "Tax", def: "The original value of an asset for tax purposes, usually the purchase price."},
+        {term: "Fiduciary Duty", cat: "Legal", def: "A legal obligation of one party to act in the best interest of another."},
+        {term: "Nexus", cat: "Tax/Legal", def: "A connection to a state sufficient to trigger tax filing requirements."},
+        {term: "Safe Harbor", cat: "Legal", def: "A legal provision to reduce or eliminate liability in certain situations if specific conditions are met."},
+        {term: "Schedule K-1", cat: "Tax", def: "A document used to report income, losses, and dividends for partners or S-Corp shareholders."}
+    ];
 
-const glossary = {
-  "AGI":"Adjusted Gross Income — total income minus adjustments.",
-  "Deduction":"Expense reducing taxable income.",
-  "Credit":"Reduces tax owed directly.",
-  "Depreciation":"Spreading cost of asset over time.",
-  "Liability":"Legal obligation to pay."
-};
+    // --- CORE ENGINE ---
 
-/* ===============================
-   LOAD FORM + PDF PREVIEW
-================================ */
+    function switchTab(tab) {
+        const tabs = ['aiTab', 'breakdownTab', 'glossaryTab'];
+        tabs.forEach(t => document.getElementById(t).style.display = 'none');
+        document.getElementById(tab + 'Tab').style.display = 'block';
+        
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+    }
 
-document.getElementById("formSelect")
-.addEventListener("change", function() {
+    function renderForm() {
+        const key = document.getElementById('formSelect').value;
+        const container = document.getElementById('formContainer');
+        const breakdownList = document.getElementById('breakdownList');
+        
+        if(key === 'auto') return;
 
-  const form = this.value;
-  document.getElementById("formPreview").innerHTML = "";
+        const data = FORM_DB[key] || {title: "Template Loaded", lines: []};
+        
+        let html = `<div class="form-image-mock"></div><h2 style="border-bottom: 2px solid #000; padding-bottom:10px;">${data.title}</h2>`;
+        
+        data.lines.forEach(line => {
+            html += `
+                <div class="line-item" onclick="showBreakdown('${line.label}', '${line.def}')">
+                    <span class="line-label">${line.label}</span>
+                    <span class="line-value" id="val_${line.id}">$0.00</span>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
 
-  if(!form) return;
+        // Populate breakdown list
+        breakdownList.innerHTML = data.lines.map(l => `
+            <div style="margin-bottom:1rem; padding:10px; background:#f8fafc;">
+                <strong>${l.label}</strong><br><small>${l.def}</small>
+            </div>
+        `).join('');
+    }
 
-  renderPDF(formData[form].pdf);
-  loadOverlays(formData[form].fields);
-  loadGlossary();
-});
+    function handleSimulation() {
+        const prompt = document.getElementById('promptInput').value.toLowerCase();
+        const select = document.getElementById('formSelect');
+        const aiFeed = document.getElementById('aiFeed');
 
-function renderPDF(url){
-  pdfjsLib.getDocument(url).promise.then(pdf=>{
-    pdf.getPage(1).then(page=>{
-      const viewport = page.getViewport({ scale:1.1 });
-      const canvas = document.createElement("canvas");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext("2d");
-      page.render({canvasContext:ctx, viewport});
-      document.getElementById("formPreview").appendChild(canvas);
-    });
-  });
-}
+        if(!prompt) return;
 
-function loadOverlays(fields){
-  const container = document.getElementById("formPreview");
-  fields.forEach(f=>{
-    const div = document.createElement("div");
-    div.className="overlay-field";
-    div.style.left=f.x+"px";
-    div.style.top=f.y+"px";
-    div.style.width=f.w+"px";
-    div.style.height=f.h+"px";
-    div.onclick=()=>alert(f.name+"\n\n"+f.explanation);
-    container.appendChild(div);
-  });
-}
+        // 1. Auto-Route Logic
+        if(select.value === 'auto') {
+            for(let key in FORM_DB) {
+                if(FORM_DB[key].keywords.some(kw => prompt.includes(kw))) {
+                    select.value = key;
+                    renderForm();
+                    break;
+                }
+            }
+        }
 
-function loadGlossary(){
-  let html="";
-  for(let term in glossary){
-    html += "<p><strong>"+term+":</strong> "+glossary[term]+"</p>";
-  }
-  document.getElementById("glossaryContent").innerHTML=html;
-}
+        // 2. Theorize Data (Regex to find numbers)
+        const numbers = prompt.match(/\d+(?:,\d+)?/g) || ["0"];
+        
+        // 3. AI Insights
+        aiFeed.innerHTML = `
+            <div class="ai-card" style="background:#fff7ed; border-color:#f97316;">
+                <strong>Scenario Analysis</strong><br>
+                Based on your input, I have mapped your context to <strong>${select.options[select.selectedIndex].text}</strong>.
+                <br><br>
+                <em>Theorized Pathway:</em> The amounts you mentioned (${numbers.map(n => '$'+n).join(', ')}) would typically be allocated to the lines on the left for educational modeling.
+            </div>
+        ` + aiFeed.innerHTML;
 
-/* ===============================
-   AI GLOSSARY EXPANSION ENGINE
-================================ */
+        // Populate theorized values into the form fields
+        if(select.value === '1040' && numbers.length > 0) {
+            document.getElementById('val_1040_1').innerText = '$' + (numbers[0] || '0');
+            if(numbers[1]) document.getElementById('val_1040_7').innerText = '$' + numbers[1];
+        }
 
-async function expandGlossary(term){
-  const res = await fetch("/api/generate",{
-    method:"POST",
-    headers:{ "Content-Type":"application/json" },
-    body:JSON.stringify({
-      mode:"glossary",
-      term
-    })
-  });
-  const data = await res.json();
-  alert(data.result);
-}
+        switchTab('ai');
+    }
 
-/* ===============================
-   SIMULATION GENERATOR
-================================ */
+    function showBreakdown(label, def) {
+        switchTab('breakdown');
+        document.getElementById('breakdownTitle').innerText = label;
+    }
 
-async function generateSimulation(){
+    function searchGlossary() {
+        const query = document.getElementById('dictSearch').value.toLowerCase();
+        const list = document.getElementById('masterGlossaryList');
+        
+        const filtered = MASTER_GLOSSARY.filter(item => 
+            item.term.toLowerCase().includes(query) || item.def.toLowerCase().includes(query)
+        );
 
-  const selectedForm = document.getElementById("formSelect").value;
-  const context = document.getElementById("userContext").value;
+        list.innerHTML = filtered.map(item => `
+            <div class="dict-entry">
+                <span class="dict-term">${item.term} <span class="dict-tag">${item.cat}</span></span>
+                <p style="font-size:0.85rem; margin-top:4px; color:var(--text-muted);">${item.def}</p>
+            </div>
+        `).join('');
+    }
 
-  if(!context){
-    alert("Please provide background context.");
-    return;
-  }
-
-  const res = await fetch("/api/generate",{
-    method:"POST",
-    headers:{ "Content-Type":"application/json" },
-    body:JSON.stringify({
-      mode:"simulation",
-      form:selectedForm,
-      context
-    })
-  });
-
-  const data = await res.json();
-
-  document.getElementById("aiResult").innerHTML =
-    "<strong>AI Educational Simulation:</strong><br><br>" +
-    data.result +
-    "<hr><small>Not tax advice. Insight only.</small>";
-}
-
-/* ===============================
-   SOC2-READY STRUCTURE PLACEHOLDER
-================================ */
-
-/*
-This application is structured for:
-- Role-based access integration
-- Audit logging endpoint (/api/logs)
-- Encrypted API proxy
-- No client-side API key exposure
-- Secure headers required server-side
-- Data minimization storage policy
-- User consent checkbox integration
-*/
-
+    // Init
+    renderForm();
+    searchGlossary();
 </script>
 
 </body>
